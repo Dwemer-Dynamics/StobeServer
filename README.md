@@ -22,11 +22,15 @@ StobeServer is the brain behind the [Stobe Kenshi mod](https://github.com/Dwemer
 
 ## What the server does
 
-- **Runs the conversation.** Builds each NPC's prompt from the world around them and sends it to your AI model.
-- **Remembers.** Keeps NPC memories, relationships and event history.
-- **Gives NPCs a voice.** Connects to text-to-speech and speech-to-text services.
-- **Lets you tune everything.** A web dashboard for AI services, NPC profiles, biographies, prompts and actions.
-- **Keeps your playthroughs separate.** Save, switch and restore Stobe data alongside your Kenshi saves.
+DwemerDistro turns your PC into a full AI stack for Kenshi. StobeServer is the core of it: everything Stobe's NPCs say, remember and do runs through here.
+
+- **Runs every conversation.** Builds each NPC's prompt from their memories, faction, location and the world around them, then streams the reply back to the game.
+- **Long-term memory.** A PostgreSQL database with vector search keeps NPC memories, relationships and event history. A background processor summarises them without slowing down chat.
+- **Voices and speech.** Connects to cloud or local text-to-speech, including voice cloning, and to speech recognition so you can talk out loud.
+- **Any AI you like.** OpenRouter, Groq, Google and other cloud services, or local models through DwemerDistro's LLM Studio and KoboldCpp.
+- **One dashboard for everything.** Quickstart, AI services, NPC biographies, voices, prompts, actions, world knowledge, relationships and logs, all in your browser.
+- **Playthrough saves.** Save, switch, export and restore Stobe data for each playthrough.
+- **Built to extend.** Server plugins and an addon API let modders add new behaviour.
 
 ## Get started
 
