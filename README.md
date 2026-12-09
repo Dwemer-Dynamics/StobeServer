@@ -22,7 +22,7 @@ StobeServer is the brain behind the [Stobe Kenshi mod](https://github.com/Dwemer
 
 ## What the server does
 
-DwemerDistro turns your PC into a full AI stack for Kenshi. StobeServer is the core of it: everything Stobe's NPCs say, remember and do runs through here.
+StobeServer is the core of Stobe. Everything NPCs say, remember and do runs through it.
 
 - **Runs every conversation.** Builds each NPC's prompt from their memories, faction, location and the world around them, then streams the reply back to the game.
 - **Long-term memory.** A PostgreSQL database with vector search keeps NPC memories, relationships and event history. A background processor summarises them without slowing down chat.
