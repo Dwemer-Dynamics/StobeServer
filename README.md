@@ -8,10 +8,6 @@
 <p align="center"><b>AI Framework for Kenshi.</b><br>Server and dashboard</p>
 
 <p align="center">
-  <a href="https://github.com/Dwemer-Dynamics/DwemerDistro-Launcher/releases/latest"><img src="assets/readme/download-dwemerdistro.png" alt="Download DwemerDistro" width="440"></a>
-</p>
-
-<p align="center">
   <a href="https://github.com/Dwemer-Dynamics/STOBE"><img src="https://img.shields.io/badge/Kenshi%20mod-STOBE-555?style=for-the-badge" alt="Stobe Kenshi mod"></a>
   <a href="https://dwemerdynamics.com/stobe/installation.html"><img src="https://img.shields.io/badge/Install%20guide-dwemerdynamics.com-555?style=for-the-badge" alt="Install guide"></a>
   <a href="https://discord.gg/NDn9qud2ug"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
@@ -19,6 +15,10 @@
 </p>
 
 StobeServer is the brain behind the [Stobe Kenshi mod](https://github.com/Dwemer-Dynamics/STOBE). You do not install it by hand. DwemerDistro installs, updates and runs it for you.
+
+<p align="center">
+  <a href="https://github.com/Dwemer-Dynamics/DwemerDistro-Launcher/releases/latest"><img src="assets/readme/download-dwemerdistro.png" alt="Download DwemerDistro" width="440"></a>
+</p>
 
 ## What the server does
 
