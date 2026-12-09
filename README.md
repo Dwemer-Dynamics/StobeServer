@@ -17,7 +17,7 @@
 StobeServer is the brain behind the [Stobe Kenshi mod](https://github.com/Dwemer-Dynamics/STOBE). You do not install it by hand. DwemerDistro installs, updates and runs it for you.
 
 <p align="center">
-  <a href="https://github.com/Dwemer-Dynamics/DwemerDistro-Launcher/releases/latest"><img src="assets/readme/download-dwemerdistro.png" alt="Download DwemerDistro" width="440"></a>
+  <a href="https://github.com/Dwemer-Dynamics/DwemerDistro-Installer/releases"><img src="assets/readme/download-dwemerdistro.png" alt="Download DwemerDistro" width="440"></a>
 </p>
 
 ## What the server does
@@ -34,7 +34,7 @@ StobeServer is the core of Stobe. Everything NPCs say, remember and do runs thro
 
 ## Get started
 
-1. **Install [DwemerDistro](https://github.com/Dwemer-Dynamics/DwemerDistro-Launcher/releases/latest).** Follow the [install guide](https://dwemerdynamics.com/stobe/installation.html).
+1. **Install [DwemerDistro](https://github.com/Dwemer-Dynamics/DwemerDistro-Installer/releases).** Follow the [install guide](https://dwemerdynamics.com/stobe/installation.html).
 2. **Start the server.** Click **Start Server** in DwemerDistro. The dashboard opens in your browser.
 3. **Set up your AI.** In **Quickstart**, paste an [OpenRouter](https://openrouter.ai/) key, pick a voice and click **Save**.
 4. **Install the mod.** Get [Stobe](https://github.com/Dwemer-Dynamics/STOBE) and follow its setup steps.
