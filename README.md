@@ -1,11 +1,57 @@
-# StobeServer
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/stobe-title-dark.png">
+    <img src="assets/readme/stobe-title-light.png" alt="STOBE" height="96">
+  </picture>
+</p>
+
+<p align="center"><b>AI Framework for Kenshi.</b><br>Server and dashboard</p>
+
+<p align="center">
+  <a href="https://github.com/Dwemer-Dynamics/DwemerDistro-Launcher/releases/latest"><img src="https://img.shields.io/badge/Get%20it%20with-DwemerDistro-d98f40?style=for-the-badge" alt="Get it with DwemerDistro"></a>
+  <a href="https://github.com/Dwemer-Dynamics/STOBE"><img src="https://img.shields.io/badge/Kenshi%20mod-STOBE-555?style=for-the-badge" alt="Stobe Kenshi mod"></a>
+  <a href="https://dwemerdynamics.com/stobe/installation.html"><img src="https://img.shields.io/badge/Install%20guide-dwemerdynamics.com-555?style=for-the-badge" alt="Install guide"></a>
+  <a href="https://discord.gg/NDn9qud2ug"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://www.patreon.com/DwemerDynamics"><img src="https://img.shields.io/badge/Patreon-Support-F96854?style=for-the-badge&logo=patreon&logoColor=white" alt="Patreon"></a>
+</p>
+
+StobeServer is the brain behind the [Stobe Kenshi mod](https://github.com/Dwemer-Dynamics/STOBE). You do not install it by hand. DwemerDistro installs, updates and runs it for you.
+
+## What the server does
+
+- **Runs the conversation.** Builds each NPC's prompt from the world around them and sends it to your AI model.
+- **Remembers.** Keeps NPC memories, relationships and event history.
+- **Gives NPCs a voice.** Connects to text-to-speech and speech-to-text services.
+- **Lets you tune everything.** A web dashboard for AI services, NPC profiles, biographies, prompts and actions.
+- **Keeps your playthroughs separate.** Save, switch and restore Stobe data alongside your Kenshi saves.
+
+## Get started
+
+1. **Install DwemerDistro.** Follow the [install guide](https://dwemerdynamics.com/stobe/installation.html).
+2. **Start the server.** Click **Start Server** in DwemerDistro. The dashboard opens in your browser.
+3. **Set up your AI.** In **Quickstart**, paste an [OpenRouter](https://openrouter.ai/) key, pick a voice and click **Save**.
+4. **Install the mod.** Get [Stobe](https://github.com/Dwemer-Dynamics/STOBE) and follow its setup steps.
+
+> [!TIP]
+> To update the server, click **Update** in DwemerDistro.
+
+## Help
+
+- [FAQ](https://dwemerdynamics.com/stobe/faq.html)
+- [Configuration](https://dwemerdynamics.com/stobe/configuration.html), [AI models](https://dwemerdynamics.com/stobe/llm.html) and [text-to-speech](https://dwemerdynamics.com/stobe/tts.html)
+- [Log files and debugging](https://dwemerdynamics.com/stobe/log-files-and-debugging.html)
+- [Remote hosting](https://dwemerdynamics.com/stobe/remote-hosting-guide.html)
+- Still stuck? Ask in [Discord](https://discord.gg/NDn9qud2ug).
+
+<details>
+<summary><b>For developers</b></summary>
 
 For AI assistants and coding agents, start with [AGENTS.md](AGENTS.md), then the [architecture and custom-extension guide](docs/agent-guide.md) and [setup and validation guide](docs/building.md). These files ship with the server; preserve their relative paths in application packages.
 
-PHP backend server for the Stobe AI Framework for Kenshi. 
+PHP backend server for the Stobe AI Framework for Kenshi.
 It is the Kenshi-side counterpart to HerikaServer patterns (event routing, prompt building, connector model), with Stobe-specific schema and game logic.
 
-## Runtime Topology
+### Runtime Topology
 
 1. Kenshi + `Stobe.dll` sends HTTP events to StobeServer.
 2. StobeServer routes events through `main.php` and `processor/*`.
@@ -13,7 +59,7 @@ It is the Kenshi-side counterpart to HerikaServer patterns (event routing, promp
 4. LLM connectors generate responses.
 5. Responses are streamed back to the plugin and optional TTS is produced/cached.
 
-## Background Processor
+### Background Processor
 
 StobeServer now includes a Herika-style background processor:
 
@@ -28,7 +74,7 @@ add latency to foreground chat responses:
 - Regular memory packing/summarization (`stobeMaybeRunRegularMemoryCycle`).
 - Dynamic profile refresh (`stobeMaybeRunDynamicProfileCycle`).
 
-## Key Paths
+### Key Paths
 
 - `main.php`, `stream.php`, `chat.php`, `gamedata.php`, `stt.php`: main HTTP entry points.
 - `lib/bootstrap.php`: canonical runtime bootstrap and shared includes.
@@ -42,7 +88,7 @@ add latency to foreground chat responses:
 - `log/`: runtime logs.
 - `soundcache/`: TTS audio cache.
 
-## Settings Model
+### Settings Model
 
 StobeServer is DB-config driven:
 
@@ -50,15 +96,13 @@ StobeServer is DB-config driven:
 - There is no runtime `conf.php`/INI settings model for server behavior.
 - Global Settings UI reads/writes those DB keys.
 
-
-
-## Requirements
+### Requirements
 
 - PHP 8.2+ with Apache
 - PostgreSQL with pgvector
 - DwemerDistro/WSL runtime (recommended deployment target)
 
-## Database Setup
+### Database Setup
 
 Create or update a local WSL database with:
 
@@ -84,11 +128,19 @@ and a disconnected rollback database, restores all Stobe application schemas
 into UTF-8, verifies every table row count and sequence position, and then
 replays pending database updates.
 
-## PR Submissions
-
-Building AI systems is complex, and changes can unintentionally affect other connected systems. Before opening a pull request, follow the repository PR template and make sure the change has been discussed with either `RANGROO` or `tyler.maister` in Discord. When adding new features, prefer making them optional or toggleable where practical.
-
 ### Biography voice filters
 
 Biography imports and exports accept an optional `tts_filter_preset` column. Choose a trusted preset from the biography editor's Voice Filter list; custom audio filter expressions are not accepted. The preset seeds newly created NPCs only and does not overwrite existing NPC choices. Use `none` to disable filtering explicitly. Older imports without the column preserve saved presets.
 Stobe uses presets from selected biography traits: unique traits take priority over random traits, then personality, backstory, speechstyle, occupation, appearance, and goals. Blank means no new preset; `none` explicitly prevents a lower-priority trait from supplying one.
+
+### PR Submissions
+
+Building AI systems is complex, and changes can unintentionally affect other connected systems. Before opening a pull request, follow the repository PR template and make sure the change has been discussed with either `RANGROO` or `tyler.maister` in Discord. When adding new features, prefer making them optional or toggleable where practical.
+
+</details>
+
+## License
+
+See [LICENSE](LICENSE).
+
+<p align="center"><a href="https://dwemerdynamics.com"><sub>A Dwemer Dynamics project</sub></a></p>
