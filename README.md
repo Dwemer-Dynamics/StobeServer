@@ -8,7 +8,7 @@
 <p align="center"><b>AI Framework for Kenshi.</b><br>Server and dashboard</p>
 
 <p align="center">
-  <a href="https://github.com/Dwemer-Dynamics/DwemerDistro-Launcher/releases/latest"><img src="https://img.shields.io/badge/Get%20it%20with-DwemerDistro-d98f40?style=for-the-badge" alt="Get it with DwemerDistro"></a>
+  <a href="https://github.com/Dwemer-Dynamics/DwemerDistro-Launcher/releases/latest"><img src="https://img.shields.io/github/v/release/Dwemer-Dynamics/DwemerDistro-Launcher?style=for-the-badge&label=DwemerDistro&color=d98f40" alt="Download the latest DwemerDistro"></a>
   <a href="https://github.com/Dwemer-Dynamics/STOBE"><img src="https://img.shields.io/badge/Kenshi%20mod-STOBE-555?style=for-the-badge" alt="Stobe Kenshi mod"></a>
   <a href="https://dwemerdynamics.com/stobe/installation.html"><img src="https://img.shields.io/badge/Install%20guide-dwemerdynamics.com-555?style=for-the-badge" alt="Install guide"></a>
   <a href="https://discord.gg/NDn9qud2ug"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
@@ -27,7 +27,7 @@ StobeServer is the brain behind the [Stobe Kenshi mod](https://github.com/Dwemer
 
 ## Get started
 
-1. **Install DwemerDistro.** Follow the [install guide](https://dwemerdynamics.com/stobe/installation.html).
+1. **Install [DwemerDistro](https://github.com/Dwemer-Dynamics/DwemerDistro-Launcher/releases/latest).** Follow the [install guide](https://dwemerdynamics.com/stobe/installation.html).
 2. **Start the server.** Click **Start Server** in DwemerDistro. The dashboard opens in your browser.
 3. **Set up your AI.** In **Quickstart**, paste an [OpenRouter](https://openrouter.ai/) key, pick a voice and click **Save**.
 4. **Install the mod.** Get [Stobe](https://github.com/Dwemer-Dynamics/STOBE) and follow its setup steps.
