@@ -26,7 +26,6 @@ StobeServer is the core of Stobe. Everything NPCs say, remember and do runs thro
 
 - **Runs every conversation.** Builds each NPC's prompt from their memories, faction, location and the world around them, then streams the reply back to the game.
 - **Long-term memory.** A PostgreSQL database with vector search keeps NPC memories, relationships and event history. A background processor summarises them without slowing down chat.
-- **Voices and speech.** Connects to cloud or local text-to-speech, including voice cloning, and to speech recognition so you can talk out loud.
 - **Any AI you like.** OpenRouter, Groq, Google and other cloud services, or local models through DwemerDistro's LLM Studio and KoboldCpp.
 - **One dashboard for everything.** Quickstart, AI services, NPC biographies, voices, prompts, actions, world knowledge, relationships and logs, all in your browser.
 - **Playthrough saves.** Save, switch, export and restore Stobe data for each playthrough.
