@@ -35,9 +35,6 @@ StobeServer is the brain behind the [Stobe Kenshi mod](https://github.com/Dwemer
 3. **Set up your AI.** In **Quickstart**, paste an [OpenRouter](https://openrouter.ai/) key, pick a voice and click **Save**.
 4. **Install the mod.** Get [Stobe](https://github.com/Dwemer-Dynamics/STOBE) and follow its setup steps.
 
-> [!TIP]
-> To update the server, click **Update** in DwemerDistro.
-
 ## Help
 
 - [FAQ](https://dwemerdynamics.com/stobe/faq.html)
