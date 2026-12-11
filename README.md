@@ -7,12 +7,12 @@
 
 <p align="center"><b>AI Framework for Kenshi.</b><br>Server and dashboard</p>
 
-## Looking for Stobe?
+## Looking for STOBE?
 
-**Go to the [Stobe repository](https://github.com/Dwemer-Dynamics/STOBE).** It has the mod download and the full setup steps.
+**Go to the [STOBE repository](https://github.com/Dwemer-Dynamics/STOBE).** It has the mod download and the full setup steps.
 
 <p align="center">
-  <a href="https://github.com/Dwemer-Dynamics/STOBE"><img src="https://img.shields.io/badge/Get%20Stobe-Kenshi%20mod-d98f40?style=for-the-badge" alt="Get Stobe"></a>
+  <a href="https://github.com/Dwemer-Dynamics/STOBE"><img src="https://img.shields.io/badge/Get%20STOBE-Kenshi%20mod-d98f40?style=for-the-badge" alt="Get STOBE"></a>
 </p>
 
 You don't need to download this repository. DwemerDistro installs, updates and runs StobeServer for you.
