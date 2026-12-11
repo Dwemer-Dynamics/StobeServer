@@ -7,44 +7,20 @@
 
 <p align="center"><b>AI Framework for Kenshi.</b><br>Server and dashboard</p>
 
-<p align="center">
-  <a href="https://github.com/Dwemer-Dynamics/STOBE"><img src="https://img.shields.io/badge/Kenshi%20mod-STOBE-555?style=for-the-badge" alt="Stobe Kenshi mod"></a>
-  <a href="https://dwemerdynamics.com/stobe/installation.html"><img src="https://img.shields.io/badge/Install%20guide-dwemerdynamics.com-555?style=for-the-badge" alt="Install guide"></a>
-  <a href="https://discord.gg/NDn9qud2ug"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
-  <a href="https://www.patreon.com/DwemerDynamics"><img src="https://img.shields.io/badge/Patreon-Support-F96854?style=for-the-badge&logo=patreon&logoColor=white" alt="Patreon"></a>
-</p>
+## Looking for Stobe?
 
-StobeServer is the brain behind the [Stobe Kenshi mod](https://github.com/Dwemer-Dynamics/STOBE). You do not install it by hand. DwemerDistro installs, updates and runs it for you.
+**Go to the [Stobe repository](https://github.com/Dwemer-Dynamics/STOBE).** It has the mod download and the full setup steps.
 
 <p align="center">
-  <a href="https://github.com/Dwemer-Dynamics/DwemerDistro-Installer/releases"><img src="assets/readme/download-dwemerdistro.png" alt="Download DwemerDistro" width="440"></a>
+  <a href="https://github.com/Dwemer-Dynamics/STOBE"><img src="https://img.shields.io/badge/Get%20Stobe-Kenshi%20mod-d98f40?style=for-the-badge" alt="Get Stobe"></a>
 </p>
 
-## What the server does
-
-StobeServer is the core of Stobe. Everything NPCs say, remember and do runs through it.
-
-- **Runs every conversation.** Builds each NPC's prompt from their memories, faction, location and the world around them, then streams the reply back to the game.
-- **Long-term memory.** A PostgreSQL database with vector search keeps NPC memories, relationships and event history. A background processor summarises them without slowing down chat.
-- **Any AI you like.** OpenRouter, Groq, Google and other cloud services, or local models through DwemerDistro's LLM Studio and KoboldCpp.
-- **One dashboard for everything.** Quickstart, AI services, NPC biographies, voices, prompts, actions, world knowledge, relationships and logs, all in your browser.
-- **Playthrough saves.** Save, switch, export and restore Stobe data for each playthrough.
-- **Built to extend.** Server plugins and an addon API let modders add new behaviour.
-
-## Get started
-
-1. **Install [DwemerDistro](https://github.com/Dwemer-Dynamics/DwemerDistro-Installer/releases).** Follow the [install guide](https://dwemerdynamics.com/stobe/installation.html).
-2. **Start the server.** Click **Start Server** in DwemerDistro. The dashboard opens in your browser.
-3. **Set up your AI.** In **Quickstart**, paste an [OpenRouter](https://openrouter.ai/) key, pick a voice and click **Save**.
-4. **Install the mod.** Get [Stobe](https://github.com/Dwemer-Dynamics/STOBE) and follow its setup steps.
+You don't need to download this repository. DwemerDistro installs, updates and runs StobeServer for you.
 
 ## Help
 
-- [FAQ](https://dwemerdynamics.com/stobe/faq.html)
-- [Configuration](https://dwemerdynamics.com/stobe/configuration.html), [AI models](https://dwemerdynamics.com/stobe/llm.html) and [text-to-speech](https://dwemerdynamics.com/stobe/tts.html)
-- [Log files and debugging](https://dwemerdynamics.com/stobe/log-files-and-debugging.html)
-- [Remote hosting](https://dwemerdynamics.com/stobe/remote-hosting-guide.html)
-- Still stuck? Ask in [Discord](https://discord.gg/NDn9qud2ug).
+- [Install guide](https://dwemerdynamics.com/stobe/installation.html) and [FAQ](https://dwemerdynamics.com/stobe/faq.html)
+- Ask in [Discord](https://discord.gg/NDn9qud2ug)
 
 <details>
 <summary><b>For developers</b></summary>
