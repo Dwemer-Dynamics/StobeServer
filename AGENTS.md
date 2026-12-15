@@ -55,7 +55,8 @@ Confirm repository, branch, working tree and requested scope. Distinguish a sour
 - [lib/playthrough_preferences.php](lib/playthrough_preferences.php) keeps saves triggered by loading an older game save enabled; the user controls the rollback threshold in in-game days.
 - [lib/playthrough_retention.php](lib/playthrough_retention.php) owns cleanup rules, with storage categories in [lib/playthrough_categories.php](lib/playthrough_categories.php). Keep storage reporting and cleanup scopes aligned.
 - Cleanup evaluates enabled category rules without a separate user-facing master toggle. Age-based rules use days; older-event cleanup is off by default. Saved-copy retention has no maximum by default.
-- A Playthrough Save contains selected mod data. It is not a full database backup; the Dashboard owns Distro-wide database exports.
+- A Playthrough Save contains selected mod data. It is not a full database backup; the Dashboard owns Distro-wide (all-database) backups only.
+- The STOBE Control Panel owns Server Logs (`ui/logs.php`), Playthrough Management (`ui/playthrough_manager.php`) and the STOBE Database Manager (`ui/database_manager.php`). Do not redirect them to the Dashboard. Keep their `DWEMER_STORAGE_FRAGMENT` and `DWEMER_STORAGE_ACTIONS_ONLY` paths working for older Dashboards that include them.
 
 ### Validation
 
