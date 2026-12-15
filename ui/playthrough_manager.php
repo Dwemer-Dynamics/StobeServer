@@ -375,6 +375,12 @@ if ($ptmFragment) {
             letter-spacing: .4px;
         }
 
+        /* Long schema names wrap instead of widening the Storage column. */
+        .storage-schema {
+            overflow-wrap: anywhere;
+            min-width: 12ch;
+        }
+
         .small-muted {
             color: #a8b0bc;
             font-size: .78rem;
@@ -550,7 +556,7 @@ if ($ptmFragment) {
                                         </td>
                                         <td>
                                             <div><?= h($storageType) ?></div>
-                                            <div class="small-muted"><?= h($schemaNameDisplay !== '' ? $schemaNameDisplay : '-') ?></div>
+                                            <div class="small-muted storage-schema"><?= h($schemaNameDisplay !== '' ? $schemaNameDisplay : '-') ?></div>
                                         </td>
                                         <td>
                                             <?php if ($rollbackDays > 0): ?>

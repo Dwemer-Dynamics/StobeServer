@@ -258,6 +258,9 @@ body.server-logs-page {
     margin: 6px 0 8px;
     display: flex;
     width: 100%;
+    /* main.css gives .search-container flex-grow and a 400px cap; keep it at its natural size. */
+    flex: 0 0 auto;
+    max-width: none;
 }
 
 .search-input,
