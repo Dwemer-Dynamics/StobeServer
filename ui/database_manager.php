@@ -8,16 +8,12 @@
 // page in-process and renders its controls inside the shared shell, so only the
 // document chrome and asset URLs change. Every action handler below is untouched.
 $dbmFragment = defined('DWEMER_STORAGE_FRAGMENT') && DWEMER_STORAGE_FRAGMENT === true;
-if (!$dbmFragment) {
-    // Shared compatibility policy lives in one place: redirect a bookmarked view,
-    // refuse stale writes, and stay standalone when the Dashboard is absent.
-    $dbmRouteHelper = dirname(__DIR__) . DIRECTORY_SEPARATOR . "lib"
-        . DIRECTORY_SEPARATOR . "storage_manager_route.php";
-    if (is_file($dbmRouteHelper)) {
-        require_once $dbmRouteHelper;
-        dwemerStorageRedirect("stobe", "databases");
-    }
-}
+
+// Session token for the page's own forms. Dashboard API calls (DWEMER_STORAGE_ACTIONS_ONLY)
+// are already checked by the dashboard guard, so only direct form posts are checked here.
+if (session_status() === PHP_SESSION_NONE) session_start();
+if (empty($_SESSION['dbm_csrf'])) $_SESSION['dbm_csrf'] = bin2hex(random_bytes(32));
+$dbmCsrfToken = (string)$_SESSION['dbm_csrf'];
 
 $path = dirname(dirname(__FILE__)) . DIRECTORY_SEPARATOR;
 require_once($path . "lib/bootstrap.php");
@@ -180,14 +176,26 @@ if ($dbmFragment) {
 $message = "";
 $messageType = "info";
 
+$dbmIsPost = ($_SERVER["REQUEST_METHOD"] ?? "GET") === "POST";
+$dbmPostAllowed = $dbmIsPost;
+if ($dbmIsPost && !defined('DWEMER_STORAGE_ACTIONS_ONLY')) {
+    $dbmPostedToken = $_POST["dbm_csrf"] ?? null;
+    if (!is_string($dbmPostedToken) || !hash_equals($dbmCsrfToken, $dbmPostedToken)) {
+        http_response_code(403);
+        $dbmPostAllowed = false;
+        $message = "Security check failed. Reload the page and try again. Nothing was changed.";
+        $messageType = "error";
+    }
+}
+
 // Download / delete actions first.
 $rootPath = dirname(__DIR__);
 $backupDir = $rootPath . DIRECTORY_SEPARATOR . "data" . DIRECTORY_SEPARATOR . "db_backups";
 $manualBackupDir = $rootPath . DIRECTORY_SEPARATOR . "ui" . DIRECTORY_SEPARATOR . "data" . DIRECTORY_SEPARATOR . "manualbackup";
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !is_dir($backupDir)) {
+if ($dbmPostAllowed && !is_dir($backupDir)) {
     @mkdir($backupDir, 0775, true);
 }
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && !is_dir($manualBackupDir)) {
+if ($dbmPostAllowed && !is_dir($manualBackupDir)) {
     @mkdir($manualBackupDir, 0775, true);
 }
 
@@ -213,12 +221,19 @@ if (isset($_GET["action"]) && $_GET["action"] === "download_backup" && isset($_G
     }
 }
 
-if (isset($_GET["action"]) && $_GET["action"] === "delete_backup" && isset($_GET["file"])) {
+// Delete is POST-only. The dashboard action API still passes it in $_GET after its own guard.
+$deleteRequest = null;
+if (defined('DWEMER_STORAGE_ACTIONS_ONLY') && ($_GET["action"] ?? "") === "delete_backup" && isset($_GET["file"])) {
+    $deleteRequest = $_GET;
+} elseif ($dbmPostAllowed && ($_POST["action"] ?? "") === "delete_backup" && isset($_POST["file"])) {
+    $deleteRequest = $_POST;
+}
+if ($deleteRequest !== null) {
     $fileInfo = resolveBackupFilePath(
         $backupDir,
         $manualBackupDir,
-        strval($_GET["source"] ?? "db_backups"),
-        strval($_GET["file"] ?? "")
+        strval($deleteRequest["source"] ?? "db_backups"),
+        strval($deleteRequest["file"] ?? "")
     );
     if ($fileInfo["ok"] && @unlink($fileInfo["full"])) {
         $message = "Backup deleted: " . $fileInfo["file"];
@@ -237,7 +252,7 @@ $dbName = $backupConfig['dbname'];
 $dbUser = $backupConfig['user'];
 $dbPass = $backupConfig['password'];
 
-if (($_SERVER["REQUEST_METHOD"] ?? "GET") === "POST") {
+if ($dbmPostAllowed) {
     $action = trim(strval($_POST["action"] ?? ""));
 
     if ($action === "create_backup") {
@@ -309,6 +324,18 @@ if (($_SERVER["REQUEST_METHOD"] ?? "GET") === "POST") {
         $resetOk = runShellCommand($resetCmd, $resetOut, $resetCode);
 
         if ($resetOk) {
+            // Recreate the base schema before replaying updates, as a fresh install does.
+            $schemaPath = $rootPath . DIRECTORY_SEPARATOR . "data" . DIRECTORY_SEPARATOR . "schema.sql";
+            $resetCmd = "PGPASSWORD=" . escapeshellarg($dbPass)
+                . " psql -h " . escapeshellarg($dbHost)
+                . " -p " . escapeshellarg($dbPort)
+                . " -U " . escapeshellarg($dbUser)
+                . " -d " . escapeshellarg($dbName)
+                . " -v ON_ERROR_STOP=1 -f " . escapeshellarg($schemaPath);
+            $resetOk = runShellCommand($resetCmd, $resetOut, $resetCode);
+        }
+
+        if ($resetOk) {
             $runnerPath = $rootPath . DIRECTORY_SEPARATOR . "debug" . DIRECTORY_SEPARATOR . "run_db_updates.php";
             $rebuildCmd = "php " . escapeshellarg($runnerPath);
             $rebuildOut = [];
@@ -354,8 +381,18 @@ if (($_SERVER["REQUEST_METHOD"] ?? "GET") === "POST") {
             $messageType = "error";
         } else {
             if (safeExec($db, "DELETE FROM public.database_versioning")) {
-                $message = "All database_versioning entries removed.";
-                $messageType = "ok";
+                // Replay every update now instead of waiting for the next server start.
+                $runnerPath = $rootPath . DIRECTORY_SEPARATOR . "debug" . DIRECTORY_SEPARATOR . "run_db_updates.php";
+                $replayOut = [];
+                $replayCode = 1;
+                if (runShellCommand("php " . escapeshellarg($runnerPath), $replayOut, $replayCode)) {
+                    $message = "All version entries were reset and every database update was replayed.";
+                    $messageType = "ok";
+                } else {
+                    $message = "Version entries were reset, but the update replay failed. Updates run again on the next server start. "
+                        . implode(" | ", array_slice($replayOut, 0, 3));
+                    $messageType = "error";
+                }
             } else {
                 $message = "Failed to reset all version entries.";
                 $messageType = "error";
@@ -677,6 +714,7 @@ if ($dbmFragment) {
                 <h3>Backup</h3>
                 <p class="help">Create full SQL backups using <code>pg_dump</code>. Files are stored under <code>StobeServer/data/db_backups</code>.</p>
                 <form method="post" class="row">
+                    <input type="hidden" name="dbm_csrf" value="<?= h($dbmCsrfToken) ?>">
                     <input type="hidden" name="action" value="create_backup">
                     <button type="submit" class="btn-base btn-primary">Create Backup</button>
                 </form>
@@ -702,7 +740,12 @@ if ($dbmFragment) {
                                     <td><?= h(gmdate("d-m-Y H:i:s", intval($bk["mtime"]))) ?></td>
                                     <td>
                                         <a class="btn-base btn-primary" href="<?= h($baseActionUrl . $baseActionSep . "action=download_backup&file=" . urlencode($bk["filename"])) ?>">Download</a>
-                                        <a class="btn-base btn-danger" href="<?= h($baseActionUrl . $baseActionSep . "action=delete_backup&file=" . urlencode($bk["filename"])) ?>" onclick="return confirm('Delete this backup file?');">Delete</a>
+                                        <form method="post" action="<?= h($baseActionUrl) ?>" style="display:inline;" onsubmit="return confirm('Delete this backup file?');">
+                                            <input type="hidden" name="dbm_csrf" value="<?= h($dbmCsrfToken) ?>">
+                                            <input type="hidden" name="action" value="delete_backup">
+                                            <input type="hidden" name="file" value="<?= h($bk["filename"]) ?>">
+                                            <button type="submit" class="btn-base btn-danger">Delete</button>
+                                        </form>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -716,6 +759,7 @@ if ($dbmFragment) {
                 <h3>Restore</h3>
                 <p class="help">Upload a SQL backup and restore into <code>stobe</code>. This operation is destructive if the SQL contains drop/truncate statements.</p>
                 <form method="post" enctype="multipart/form-data" class="row" onsubmit="return confirm('Restore database from uploaded file?');">
+                    <input type="hidden" name="dbm_csrf" value="<?= h($dbmCsrfToken) ?>">
                     <input type="hidden" name="action" value="restore_uploaded_backup">
                     <input class="field-input" type="file" name="restore_file" accept=".sql,.gz,.sql.gz" required>
                     <button type="submit" class="btn-base btn-warning">Restore Uploaded Backup</button>
@@ -723,6 +767,7 @@ if ($dbmFragment) {
 
                 <p class="help" style="margin-top: 12px;">Restore directly from server-side files in <code>data/db_backups</code> or <code>ui/data/manualbackup</code>.</p>
                 <form method="post" class="row" onsubmit="return confirm('Restore database from selected server file?');">
+                    <input type="hidden" name="dbm_csrf" value="<?= h($dbmCsrfToken) ?>">
                     <input type="hidden" name="action" value="restore_server_backup">
                     <select class="field-select" name="restore_server_file" required>
                         <option value="">Select server backup file...</option>
@@ -742,17 +787,20 @@ if ($dbmFragment) {
                 <h3 style="margin-top:18px;">Maintenance</h3>
                 <p class="help">Run PostgreSQL maintenance commands.</p>
                 <form method="post" class="row">
+                    <input type="hidden" name="dbm_csrf" value="<?= h($dbmCsrfToken) ?>">
                     <input type="hidden" name="action" value="vacuum_analyze">
                     <button type="submit" class="btn-base btn-primary">Run VACUUM ANALYZE</button>
                 </form>
                 <form method="post" class="row" onsubmit="return confirm('Run REINDEX DATABASE stobe?');">
+                    <input type="hidden" name="dbm_csrf" value="<?= h($dbmCsrfToken) ?>">
                     <input type="hidden" name="action" value="reindex_database">
                     <button type="submit" class="btn-base btn-warning">Run REINDEX DATABASE</button>
                 </form>
 
                 <h3 style="margin-top:18px;">Factory Reset</h3>
-                <p class="help">Drop and recreate the public schema, then replay Stobe database updates. This permanently removes current DB data.</p>
+                <p class="help">Drop and recreate the public schema from the STOBE base schema, then replay every database update. This permanently removes current DB data.</p>
                 <form method="post" class="row" onsubmit="return confirm('FACTORY RESET DATABASE?\n\nThis will wipe current Stobe data and rebuild schema defaults.\nThis action cannot be undone. Continue?');">
+                    <input type="hidden" name="dbm_csrf" value="<?= h($dbmCsrfToken) ?>">
                     <input type="hidden" name="action" value="factory_reset_database">
                     <button type="submit" class="btn-base btn-danger">Factory Reset Database</button>
                 </form>
@@ -768,6 +816,7 @@ if ($dbmFragment) {
             <?php else: ?>
                 <div class="row">
                     <form method="post" class="row" onsubmit="return confirm('Reset selected version entry?');">
+                        <input type="hidden" name="dbm_csrf" value="<?= h($dbmCsrfToken) ?>">
                         <input type="hidden" name="action" value="reset_db_version">
                         <select class="field-select" name="version_table" required>
                             <option value="">Select table entry...</option>
@@ -780,9 +829,10 @@ if ($dbmFragment) {
                         <button type="submit" class="btn-base btn-warning">Reset Selected</button>
                     </form>
 
-                    <form method="post" class="row" onsubmit="return confirm('Reset ALL version entries?');">
+                    <form method="post" class="row" onsubmit="return confirm('Reset ALL version entries and replay every database update now?');">
+                        <input type="hidden" name="dbm_csrf" value="<?= h($dbmCsrfToken) ?>">
                         <input type="hidden" name="action" value="reset_all_db_versions">
-                        <button type="submit" class="btn-base btn-danger">Reset All</button>
+                        <button type="submit" class="btn-base btn-danger">Reset All and Replay</button>
                     </form>
                 </div>
 

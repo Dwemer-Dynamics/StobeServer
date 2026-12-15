@@ -8,24 +8,31 @@
 // page in-process and renders its controls inside the shared shell, so only the
 // document chrome and asset URLs adapt while server-owned operations stay here.
 $ptmFragment = defined('DWEMER_STORAGE_FRAGMENT') && DWEMER_STORAGE_FRAGMENT === true;
-if (!$ptmFragment) {
-    // Shared compatibility policy lives in one place: redirect a bookmarked view,
-    // refuse stale writes, and stay standalone when the Dashboard is absent.
-    $ptmRouteHelper = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'lib'
-        . DIRECTORY_SEPARATOR . 'storage_manager_route.php';
-    if (is_file($ptmRouteHelper)) {
-        require_once $ptmRouteHelper;
-        dwemerStorageRedirect('stobe', 'manage');
-    }
-}
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 if (empty($_SESSION['ptm_csrf'])) $_SESSION['ptm_csrf'] = bin2hex(random_bytes(32));
 $csrfToken = (string)$_SESSION['ptm_csrf'];
 
+$status = '';
+$statusClass = '';
+
+// Direct form posts must carry the session token. Checked before the migration
+// include so a forged post cannot run schema updates. Dashboard API calls
+// (DWEMER_STORAGE_ACTIONS_ONLY) are already checked by the dashboard guard.
+$ptmPostAllowed = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+if ($ptmPostAllowed && !defined('DWEMER_STORAGE_ACTIONS_ONLY')) {
+    $postedToken = $_POST['ptm_csrf'] ?? null;
+    if (!is_string($postedToken) || !hash_equals($csrfToken, $postedToken)) {
+        http_response_code(403);
+        $ptmPostAllowed = false;
+        $statusClass = 'error';
+        $status = 'Security check failed. Reload the page and try again. Nothing was changed.';
+    }
+}
+
 $path = dirname(dirname(__FILE__)) . DIRECTORY_SEPARATOR;
 require_once($path . 'lib/bootstrap.php');
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') require_once($path . 'debug/db_updates.php');
+if ($ptmPostAllowed) require_once($path . 'debug/db_updates.php');
 require_once($path . 'lib/playthrough_storage.php');
 
 function h(mixed $value): string
@@ -98,10 +105,7 @@ function decodePlaythroughMemberNames(mixed $value): array
 
 $isEmbedded = $ptmFragment || (isset($_GET['embed']) && strval($_GET['embed']) === '1');
 
-$status = '';
-$statusClass = '';
-
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+if ($ptmPostAllowed) {
     $action = trim(strval($_POST['action'] ?? ''));
     $profileId = intval($_POST['profile_id'] ?? 0);
 
@@ -333,7 +337,7 @@ if ($ptmFragment) {
             margin: 0;
             width: 100%;
             border-collapse: collapse;
-            min-width: 1240px;
+            min-width: 900px;
         }
 
         th,
@@ -370,6 +374,12 @@ if ($ptmFragment) {
             font-size: .72rem;
             font-weight: 600;
             letter-spacing: .4px;
+        }
+
+        /* Long schema names wrap instead of widening the Storage column. */
+        .storage-schema {
+            overflow-wrap: anywhere;
+            min-width: 12ch;
         }
 
         .small-muted {
@@ -420,6 +430,7 @@ if ($ptmFragment) {
             <section class="panel">
                 <h2>New Playthrough Save</h2>
                 <form method="post" autocomplete="off">
+                    <input type="hidden" name="ptm_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES) ?>">
                     <input type="hidden" name="action" value="create_playthrough">
                     <div class="mb-3">
                         <label class="form-label" for="name">Save name</label>
@@ -546,7 +557,7 @@ if ($ptmFragment) {
                                         </td>
                                         <td>
                                             <div><?= h($storageType) ?></div>
-                                            <div class="small-muted"><?= h($schemaNameDisplay !== '' ? $schemaNameDisplay : '-') ?></div>
+                                            <div class="small-muted storage-schema"><?= h($schemaNameDisplay !== '' ? $schemaNameDisplay : '-') ?></div>
                                         </td>
                                         <td>
                                             <?php if ($rollbackDays > 0): ?>
@@ -559,11 +570,13 @@ if ($ptmFragment) {
                                         <td>
                                             <div class="action-stack"><button type="button" class="ptx-download" data-profile-id="<?= $id ?>">Download</button>
                                                 <form method="post" onsubmit="return confirm('Restore this Playthrough Save? Stop Kenshi first. STOBE makes a new Before-Switch Save of your current progress, then restores this save. Load the matching Kenshi save afterwards.');">
+                                                    <input type="hidden" name="ptm_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES) ?>">
                                                     <input type="hidden" name="action" value="switch_profile">
                                                     <input type="hidden" name="profile_id" value="<?= $id ?>">
                                                     <button class="btn btn-sm btn-stobe" type="submit">Restore</button>
                                                 </form>
                                                 <form method="post" onsubmit="return confirm('Permanently delete this Playthrough Save? This cannot be undone.');">
+                                                    <input type="hidden" name="ptm_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES) ?>">
                                                     <input type="hidden" name="action" value="delete_profile">
                                                     <input type="hidden" name="profile_id" value="<?= $id ?>">
                                                     <button class="btn btn-sm btn-danger-soft" type="submit">Delete</button>
