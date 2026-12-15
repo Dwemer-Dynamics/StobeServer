@@ -819,7 +819,7 @@ $themeVersion = (int)@filemtime(__DIR__ . DIRECTORY_SEPARATOR . 'css' . DIRECTOR
     const TIMEZONE_KEY = 'stobe_server_logs_timezone';
     const LOCAL_MODE = 'local';
     const UTC_MODE = 'utc';
-    const logPanelUrl = <?= json_encode(strval($_SERVER['PHP_SELF'] ?? 'logs.php'), JSON_UNESCAPED_SLASHES) ?>;
+    const logPanelUrl = <?= json_encode(strval($_SERVER['SCRIPT_NAME'] ?? 'logs.php'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>;
     const diagnosticsDownloadOrigin = 'http://127.0.0.1:7135';
     const diagnosticsDownloadFrame = document.querySelector('iframe[name="diagnosticsDownloadFrame"]');
     const panel = document.getElementById('serverLogsPanel');

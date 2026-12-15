@@ -13,9 +13,26 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 if (empty($_SESSION['ptm_csrf'])) $_SESSION['ptm_csrf'] = bin2hex(random_bytes(32));
 $csrfToken = (string)$_SESSION['ptm_csrf'];
 
+$status = '';
+$statusClass = '';
+
+// Direct form posts must carry the session token. Checked before the migration
+// include so a forged post cannot run schema updates. Dashboard API calls
+// (DWEMER_STORAGE_ACTIONS_ONLY) are already checked by the dashboard guard.
+$ptmPostAllowed = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+if ($ptmPostAllowed && !defined('DWEMER_STORAGE_ACTIONS_ONLY')) {
+    $postedToken = $_POST['ptm_csrf'] ?? null;
+    if (!is_string($postedToken) || !hash_equals($csrfToken, $postedToken)) {
+        http_response_code(403);
+        $ptmPostAllowed = false;
+        $statusClass = 'error';
+        $status = 'Security check failed. Reload the page and try again. Nothing was changed.';
+    }
+}
+
 $path = dirname(dirname(__FILE__)) . DIRECTORY_SEPARATOR;
 require_once($path . 'lib/bootstrap.php');
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') require_once($path . 'debug/db_updates.php');
+if ($ptmPostAllowed) require_once($path . 'debug/db_updates.php');
 require_once($path . 'lib/playthrough_storage.php');
 
 function h(mixed $value): string
@@ -87,22 +104,6 @@ function decodePlaythroughMemberNames(mixed $value): array
 }
 
 $isEmbedded = $ptmFragment || (isset($_GET['embed']) && strval($_GET['embed']) === '1');
-
-$status = '';
-$statusClass = '';
-
-// Direct form posts must carry the session token. Dashboard API calls
-// (DWEMER_STORAGE_ACTIONS_ONLY) are already checked by the dashboard guard.
-$ptmPostAllowed = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
-if ($ptmPostAllowed && !defined('DWEMER_STORAGE_ACTIONS_ONLY')) {
-    $postedToken = $_POST['ptm_csrf'] ?? null;
-    if (!is_string($postedToken) || !hash_equals($csrfToken, $postedToken)) {
-        http_response_code(403);
-        $ptmPostAllowed = false;
-        $statusClass = 'error';
-        $status = 'Security check failed. Reload the page and try again. Nothing was changed.';
-    }
-}
 
 if ($ptmPostAllowed) {
     $action = trim(strval($_POST['action'] ?? ''));
