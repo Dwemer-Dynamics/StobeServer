@@ -737,6 +737,11 @@ if (isset($_GET['log_panel'])) {
         echo '<div class="error-message" role="alert">Method not allowed.</div>';
         exit;
     }
+    if ($_GET['log_panel'] !== 'stobe') {
+        http_response_code(400);
+        echo '<div class="error-message" role="alert">Unknown log panel.</div>';
+        exit;
+    }
     foreach ($logSources as $source) {
         renderLogSection($source);
     }

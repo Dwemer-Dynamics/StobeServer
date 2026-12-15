@@ -91,7 +91,20 @@ $isEmbedded = $ptmFragment || (isset($_GET['embed']) && strval($_GET['embed']) =
 $status = '';
 $statusClass = '';
 
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+// Direct form posts must carry the session token. Dashboard API calls
+// (DWEMER_STORAGE_ACTIONS_ONLY) are already checked by the dashboard guard.
+$ptmPostAllowed = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+if ($ptmPostAllowed && !defined('DWEMER_STORAGE_ACTIONS_ONLY')) {
+    $postedToken = $_POST['ptm_csrf'] ?? null;
+    if (!is_string($postedToken) || !hash_equals($csrfToken, $postedToken)) {
+        http_response_code(403);
+        $ptmPostAllowed = false;
+        $statusClass = 'error';
+        $status = 'Security check failed. Reload the page and try again. Nothing was changed.';
+    }
+}
+
+if ($ptmPostAllowed) {
     $action = trim(strval($_POST['action'] ?? ''));
     $profileId = intval($_POST['profile_id'] ?? 0);
 
@@ -410,6 +423,7 @@ if ($ptmFragment) {
             <section class="panel">
                 <h2>New Playthrough Save</h2>
                 <form method="post" autocomplete="off">
+                    <input type="hidden" name="ptm_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES) ?>">
                     <input type="hidden" name="action" value="create_playthrough">
                     <div class="mb-3">
                         <label class="form-label" for="name">Save name</label>
@@ -549,11 +563,13 @@ if ($ptmFragment) {
                                         <td>
                                             <div class="action-stack"><button type="button" class="ptx-download" data-profile-id="<?= $id ?>">Download</button>
                                                 <form method="post" onsubmit="return confirm('Restore this Playthrough Save? Stop Kenshi first. STOBE makes a new Before-Switch Save of your current progress, then restores this save. Load the matching Kenshi save afterwards.');">
+                                                    <input type="hidden" name="ptm_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES) ?>">
                                                     <input type="hidden" name="action" value="switch_profile">
                                                     <input type="hidden" name="profile_id" value="<?= $id ?>">
                                                     <button class="btn btn-sm btn-stobe" type="submit">Restore</button>
                                                 </form>
                                                 <form method="post" onsubmit="return confirm('Permanently delete this Playthrough Save? This cannot be undone.');">
+                                                    <input type="hidden" name="ptm_csrf" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES) ?>">
                                                     <input type="hidden" name="action" value="delete_profile">
                                                     <input type="hidden" name="profile_id" value="<?= $id ?>">
                                                     <button class="btn btn-sm btn-danger-soft" type="submit">Delete</button>
