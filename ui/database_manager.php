@@ -8,16 +8,6 @@
 // page in-process and renders its controls inside the shared shell, so only the
 // document chrome and asset URLs change. Every action handler below is untouched.
 $dbmFragment = defined('DWEMER_STORAGE_FRAGMENT') && DWEMER_STORAGE_FRAGMENT === true;
-if (!$dbmFragment) {
-    // Shared compatibility policy lives in one place: redirect a bookmarked view,
-    // refuse stale writes, and stay standalone when the Dashboard is absent.
-    $dbmRouteHelper = dirname(__DIR__) . DIRECTORY_SEPARATOR . "lib"
-        . DIRECTORY_SEPARATOR . "storage_manager_route.php";
-    if (is_file($dbmRouteHelper)) {
-        require_once $dbmRouteHelper;
-        dwemerStorageRedirect("stobe", "databases");
-    }
-}
 
 $path = dirname(dirname(__FILE__)) . DIRECTORY_SEPARATOR;
 require_once($path . "lib/bootstrap.php");
@@ -309,6 +299,18 @@ if (($_SERVER["REQUEST_METHOD"] ?? "GET") === "POST") {
         $resetOk = runShellCommand($resetCmd, $resetOut, $resetCode);
 
         if ($resetOk) {
+            // Recreate the base schema before replaying updates, as a fresh install does.
+            $schemaPath = $rootPath . DIRECTORY_SEPARATOR . "data" . DIRECTORY_SEPARATOR . "schema.sql";
+            $resetCmd = "PGPASSWORD=" . escapeshellarg($dbPass)
+                . " psql -h " . escapeshellarg($dbHost)
+                . " -p " . escapeshellarg($dbPort)
+                . " -U " . escapeshellarg($dbUser)
+                . " -d " . escapeshellarg($dbName)
+                . " -v ON_ERROR_STOP=1 -f " . escapeshellarg($schemaPath);
+            $resetOk = runShellCommand($resetCmd, $resetOut, $resetCode);
+        }
+
+        if ($resetOk) {
             $runnerPath = $rootPath . DIRECTORY_SEPARATOR . "debug" . DIRECTORY_SEPARATOR . "run_db_updates.php";
             $rebuildCmd = "php " . escapeshellarg($runnerPath);
             $rebuildOut = [];
@@ -354,8 +356,18 @@ if (($_SERVER["REQUEST_METHOD"] ?? "GET") === "POST") {
             $messageType = "error";
         } else {
             if (safeExec($db, "DELETE FROM public.database_versioning")) {
-                $message = "All database_versioning entries removed.";
-                $messageType = "ok";
+                // Replay every update now instead of waiting for the next server start.
+                $runnerPath = $rootPath . DIRECTORY_SEPARATOR . "debug" . DIRECTORY_SEPARATOR . "run_db_updates.php";
+                $replayOut = [];
+                $replayCode = 1;
+                if (runShellCommand("php " . escapeshellarg($runnerPath), $replayOut, $replayCode)) {
+                    $message = "All version entries were reset and every database update was replayed.";
+                    $messageType = "ok";
+                } else {
+                    $message = "Version entries were reset, but the update replay failed. Updates run again on the next server start. "
+                        . implode(" | ", array_slice($replayOut, 0, 3));
+                    $messageType = "error";
+                }
             } else {
                 $message = "Failed to reset all version entries.";
                 $messageType = "error";
@@ -751,7 +763,7 @@ if ($dbmFragment) {
                 </form>
 
                 <h3 style="margin-top:18px;">Factory Reset</h3>
-                <p class="help">Drop and recreate the public schema, then replay Stobe database updates. This permanently removes current DB data.</p>
+                <p class="help">Drop and recreate the public schema from the STOBE base schema, then replay every database update. This permanently removes current DB data.</p>
                 <form method="post" class="row" onsubmit="return confirm('FACTORY RESET DATABASE?\n\nThis will wipe current Stobe data and rebuild schema defaults.\nThis action cannot be undone. Continue?');">
                     <input type="hidden" name="action" value="factory_reset_database">
                     <button type="submit" class="btn-base btn-danger">Factory Reset Database</button>
@@ -780,9 +792,9 @@ if ($dbmFragment) {
                         <button type="submit" class="btn-base btn-warning">Reset Selected</button>
                     </form>
 
-                    <form method="post" class="row" onsubmit="return confirm('Reset ALL version entries?');">
+                    <form method="post" class="row" onsubmit="return confirm('Reset ALL version entries and replay every database update now?');">
                         <input type="hidden" name="action" value="reset_all_db_versions">
-                        <button type="submit" class="btn-base btn-danger">Reset All</button>
+                        <button type="submit" class="btn-base btn-danger">Reset All and Replay</button>
                     </form>
                 </div>
 

@@ -8,16 +8,6 @@
 // page in-process and renders its controls inside the shared shell, so only the
 // document chrome and asset URLs adapt while server-owned operations stay here.
 $ptmFragment = defined('DWEMER_STORAGE_FRAGMENT') && DWEMER_STORAGE_FRAGMENT === true;
-if (!$ptmFragment) {
-    // Shared compatibility policy lives in one place: redirect a bookmarked view,
-    // refuse stale writes, and stay standalone when the Dashboard is absent.
-    $ptmRouteHelper = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'lib'
-        . DIRECTORY_SEPARATOR . 'storage_manager_route.php';
-    if (is_file($ptmRouteHelper)) {
-        require_once $ptmRouteHelper;
-        dwemerStorageRedirect('stobe', 'manage');
-    }
-}
 
 if (session_status() === PHP_SESSION_NONE) session_start();
 if (empty($_SESSION['ptm_csrf'])) $_SESSION['ptm_csrf'] = bin2hex(random_bytes(32));

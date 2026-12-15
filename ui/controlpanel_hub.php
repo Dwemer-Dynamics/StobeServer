@@ -23,21 +23,6 @@ if ($webRoot === '/') {
     $webRoot = '';
 }
 $webRoot = rtrim($webRoot, '/');
-$distroDashboardRoot = preg_replace('#/(HerikaServer|StobeServer)$#', '/Dwemer-Dashboard', $webRoot);
-if (!is_string($distroDashboardRoot) || trim($distroDashboardRoot) === '' || $distroDashboardRoot === $webRoot) {
-    $distroDashboardRoot = '/Dwemer-Dashboard';
-}
-$distroDebuggerStobeEmbedUrl = rtrim($distroDashboardRoot, '/') . '/distro_debugger.php?embed=1&tab=stobe';
-$distroDatabaseManagerUrl = rtrim($distroDashboardRoot, '/') . '/database_manager.php';
-
-// One entry point: playthroughs, storage and database tools now share a single page.
-$distroDataManagerFile = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'Dwemer-Dashboard'
-    . DIRECTORY_SEPARATOR . 'data_manager.php';
-$distroDataManagerAvailable = is_file($distroDataManagerFile) && is_file(dirname($distroDataManagerFile) . '/lib/storage_fragment.php');
-$storageTabUrl = $distroDataManagerAvailable
-    ? rtrim($distroDashboardRoot, '/') . '/data_manager.php?mod=stobe&view=manage'
-    : '';
-
 function buildTabTargetSrc(array $tab, string $webRoot): string
 {
     $directUrl = trim(strval($tab['url'] ?? ''));
@@ -56,19 +41,16 @@ function buildTabTargetSrc(array $tab, string $webRoot): string
 }
 
 $tabs = [
-    ['id' => 'server_logs', 'group' => 'diagnostics', 'icon' => '&#x1F332;', 'label' => 'Server Logs', 'page' => '', 'url' => $distroDebuggerStobeEmbedUrl, 'status' => 'wired', 'embed' => false],
+    ['id' => 'server_logs', 'group' => 'diagnostics', 'icon' => '&#x1F332;', 'label' => 'Server Logs', 'page' => 'logs.php', 'status' => 'wired', 'embed' => true],
     ['id' => 'request_logs', 'group' => 'diagnostics', 'icon' => '&#x1F50D;', 'label' => 'Request Logs', 'page' => 'request_logs.php', 'status' => 'wired', 'embed' => true],
     ['id' => 'world_knowledge_audit', 'group' => 'diagnostics', 'icon' => '&#x1F4D6;', 'label' => 'World Knowledge Audit', 'page' => 'world_knowledge_audit.php', 'status' => 'wired', 'embed' => true],
     ['id' => 'relationship_logs', 'group' => 'diagnostics', 'icon' => '&#x1F517;', 'label' => 'Relationship Logs', 'page' => 'relationship_logs.php', 'status' => 'wired', 'embed' => true],
     ['id' => 'cost_breakdown', 'group' => 'monitoring', 'icon' => '&#x1F4CA;', 'label' => 'Cost Breakdown', 'page' => 'audit.php', 'status' => 'wired', 'embed' => true],
     ['id' => 'response_queue', 'group' => 'monitoring', 'icon' => '&#x1F4AC;', 'label' => 'Response Queue', 'page' => 'response_queue.php', 'status' => 'wired', 'embed' => true],
-    ['id' => 'storage', 'group' => 'data-tools', 'icon' => '&#x1F5C4;&#xFE0F;', 'label' => 'Playthrough Management', 'page' => 'playthrough_manager.php', 'url' => $storageTabUrl, 'status' => 'wired', 'embed' => true],
+    ['id' => 'storage', 'group' => 'data-tools', 'icon' => '&#x1F5C4;&#xFE0F;', 'label' => 'Playthrough Management', 'page' => 'playthrough_manager.php', 'status' => 'wired', 'embed' => true],
     ['id' => 'audio_image_cache', 'group' => 'data-tools', 'icon' => '&#x1F3BC;', 'label' => 'Audio & Image Cache', 'page' => 'cache_browser.php', 'url' => '', 'status' => 'wired', 'embed' => true],
+    ['id' => 'database_manager', 'group' => 'data-tools', 'icon' => '&#x1F5C3;&#xFE0F;', 'label' => 'Database Manager', 'page' => 'database_manager.php', 'status' => 'wired', 'embed' => true],
 ];
-// Without the shared page installed, the legacy database tools keep their own tab.
-if (!$distroDataManagerAvailable) {
-    $tabs[] = ['id' => 'database_manager', 'group' => 'data-tools', 'icon' => '&#x1F5C3;&#xFE0F;', 'label' => 'Database Manager', 'page' => 'database_manager.php', 'status' => 'wired', 'embed' => true];
-}
 
 $tabGroups = [
     'diagnostics' => 'Diagnostics',
@@ -85,7 +67,6 @@ foreach ($tabs as $tab) {
 $tabAliases = [
     'playthough_manager' => 'storage',
     'playthrough_manager' => 'storage',
-    'database_manager' => 'storage',
 ];
 if (!isset($tabMap[$activeTab]) && isset($tabAliases[$activeTab])) {
     $activeTab = $tabAliases[$activeTab];
@@ -259,7 +240,6 @@ if (!isset($tabMap[$activeTab])) {
                 $hasPage = ($targetSrc !== '');
             ?>
             <div id="tab-<?= h($tab['id']) ?>" class="tab-content <?= $isActive ? 'active' : '' ?>">
-                <?php if ($tab['id'] === 'storage' && $distroDataManagerAvailable) include __DIR__ . '/tmpl/playthrough_auto_switch.php'; ?>
                 <?php if ($hasPage): ?>
                     <div class="embed-wrap">
                         <iframe
