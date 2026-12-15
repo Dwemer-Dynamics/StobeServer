@@ -336,7 +336,7 @@ if ($ptmFragment) {
             margin: 0;
             width: 100%;
             border-collapse: collapse;
-            min-width: 1240px;
+            min-width: 900px;
         }
 
         th,
